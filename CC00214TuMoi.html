@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 14 - TỪ MỚI</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#eef4ff,#f9fbff);
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(720px,94vw); padding:28px 0 36px}
+h1{text-align:center;margin:0 0 8px;font-size:28px}
+.subtitle{text-align:center;color:#666;margin-bottom:18px}
+.progress{text-align:center;font-size:15px;color:#666;margin-bottom:14px}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:493px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 12px 35px rgba(30,60,100,.15);
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:30px; border:1px solid #e6eaf0; text-align:center;
+}
+.zh{
+  color: #e53e3e;
+  font-weight: bold;
+}
+.front .han{font-size:144px; line-height: 1.2;}
+.front .hint{margin-top:28px;color:#999;font-size:28px}
+
+.back{transform:rotateY(180deg); justify-content:flex-start; padding-top:20px; overflow-y:auto;}
+.back .han{font-size:94px; margin-bottom:4px; line-height: 1.2;}
+.pinyin{font-size:58px;font-weight:700;color:#2b6cb0;margin-bottom:4px}
+.pos{font-size:34px;font-style:italic;color:#718096;margin-bottom:6px}
+.meaning{font-size:41px;color:#2d3748;font-weight:500;margin-bottom:10px}
+.note{font-size:29px;color:#4a5568;background:#f7fafc;padding:10px 14px;border-radius:12px;border-left:4px solid #cbd5e0;max-width:90%;margin:0 auto;line-height:1.4;text-align:left;}
+.note i{font-style:italic;}
+
+.controls{display:flex;gap:12px;justify-content:center;margin-top:22px}
+button{
+  border:0;border-radius:14px;padding:13px 20px;font-size:16px;
+  cursor:pointer;background:#e9eef7;color:#233044;
+}
+button.primary{background:#2563eb;color:white}
+button:hover{filter:brightness(.97)}
+.extra{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.shuffle{background:#e9f8ef}
+@media(max-width:520px){
+ .app{padding-top:20px}.card{height:442px}
+ .front .han{font-size:100px}
+ .front .hint{font-size:22px}
+ .back .han{font-size:72px}
+ .pinyin{font-size:46px}
+ .pos{font-size:29px}
+ .meaning{font-size:34px}
+ .note{font-size:23px; padding:8px 10px;}
+ .controls button{padding:12px 14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🇨🇳 BÀI 14 – TỪ MỚI</h1>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="han zh" id="frontHan"></div>
+      </div>
+      <div class="face back">
+        <div class="han zh" id="backHan"></div>
+        <div class="pinyin" id="pinyin"></div>
+        <div class="pos" id="pos"></div>
+        <div class="meaning" id="meaning"></div>
+        <div class="note" id="note" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← Trước</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">Lật thẻ</button>
+    <button onclick="event.stopPropagation();nextCard()">Tiếp →</button>
+  </div>
+  <div class="extra">
+    <button class="shuffle" onclick="event.stopPropagation();shuffleCards()">🔀 Trộn từ</button>
+  </div>
+</div>
+
+<script>
+const originalCards = [
+  { "han": "將來", "pinyin": "jiānglái", "pos": "danh từ", "meaning": "tương lai", "note": "" },
+  { "han": "徵求", "pinyin": "zhēngqiú", "pos": "động từ", "meaning": "trưng cầu, tìm kiếm, mời nộp đơn ứng tuyển", "note": "" },
+  { "han": "教師", "pinyin": "jiàoshī", "pos": "danh từ", "meaning": "giáo viên, giảng viên", "note": "" },
+  { "han": "認為", "pinyin": "rènwéi", "pos": "động từ", "meaning": "cho rằng, nghĩ rằng", "note": "" },
+  { "han": "畢業", "pinyin": "bìyè", "pos": "động từ", "meaning": "tốt nghiệp", "note": "" },
+  { "han": "發展", "pinyin": "fāzhǎn", "pos": "động từ", "meaning": "phát triển", "note": "" },
+  { "han": "連", "pinyin": "lián", "pos": "giới từ", "meaning": "ngay cả, đến cả", "note": "" },
+  { "han": "想法", "pinyin": "xiǎngfǎ", "pos": "danh từ", "meaning": "ý kiến, cách nghĩ, suy nghĩ", "note": "" },
+  { "han": "不但", "pinyin": "búdàn", "pos": "liên từ", "meaning": "không những, không chỉ", "note": "" },
+  { "han": "繼續", "pinyin": "jìxù", "pos": "động từ", "meaning": "tiếp tục", "note": "" },
+  { "han": "使用", "pinyin": "shǐyòng", "pos": "động từ", "meaning": "sử dụng, dùng", "note": "" },
+  { "han": "實現", "pinyin": "shíxiàn", "pos": "động từ", "meaning": "thực hiện, trở thành hiện thực", "note": "" },
+  { "han": "招待", "pinyin": "zhāodài", "pos": "động từ", "meaning": "chiêu đãi, tiếp đón", "note": "" },
+  { "han": "研究所", "pinyin": "yánjiūsuǒ", "pos": "danh từ", "meaning": "viện nghiên cứu", "note": "bậc sau đại học, cao học" },
+  { "han": "聚", "pinyin": "jù", "pos": "động từ", "meaning": "tụ tập, gặp gỡ", "note": "" },
+  { "han": "香港", "pinyin": "Xiānggǎng", "pos": "danh từ riêng", "meaning": "Hồng Kông", "note": "" },
+  { "han": "上海", "pinyin": "Shànghǎi", "pos": "danh từ riêng", "meaning": "Thượng Hải", "note": "" },
+  { "han": "說到", "pinyin": "shuōdào", "pos": "cụm từ", "meaning": "nhắc đến, nói về", "note": "" },
+  { "han": "念完", "pinyin": "niànwán", "pos": "cụm từ", "meaning": "học xong", "note": "hoàn thành chương trình học" },
+  { "han": "分公司", "pinyin": "fēngōngsī", "pos": "danh từ", "meaning": "công ty chi nhánh", "note": "" },
+  { "han": "捨不得", "pinyin": "shěbùde", "pos": "tính từ, cụm từ", "meaning": "luyến tiếc, không nỡ rời xa", "note": "" },
+  { "han": "聚一聚", "pinyin": "jù yi jù", "pos": "cụm từ", "meaning": "tụ tập một chút, gặp gỡ nhau", "note": "" },
+  { "han": "當時", "pinyin": "dāngshí", "pos": "phó từ", "meaning": "khi đó, lúc ấy", "note": "" },
+  { "han": "聲調", "pinyin": "shēngdiào", "pos": "danh từ", "meaning": "thanh điệu", "note": "" },
+  { "han": "發音", "pinyin": "fāyīn", "pos": "danh từ", "meaning": "phát âm", "note": "" },
+  { "han": "準", "pinyin": "zhǔn", "pos": "tính từ", "meaning": "chuẩn xác, chính xác", "note": "" },
+  { "han": "企業", "pinyin": "qǐyè", "pos": "danh từ", "meaning": "doanh nghiệp", "note": "" },
+  { "han": "管理", "pinyin": "guǎnlǐ", "pos": "danh từ", "meaning": "quản lý", "note": "" },
+  { "han": "系", "pinyin": "xì", "pos": "danh từ", "meaning": "khoa, ngành", "note": "trong trường đại học" },
+  { "han": "經濟", "pinyin": "jīngjì", "pos": "danh từ", "meaning": "kinh tế", "note": "" },
+  { "han": "幫助", "pinyin": "bāngzhù", "pos": "danh từ", "meaning": "sự giúp đỡ, trợ giúp", "note": "" },
+  { "han": "有關", "pinyin": "yǒuguān", "pos": "động từ", "meaning": "có liên quan, liên quan đến", "note": "" },
+  { "han": "語法", "pinyin": "yǔfǎ", "pos": "danh từ", "meaning": "ngữ pháp", "note": "" },
+  { "han": "研究", "pinyin": "yánjiū", "pos": "động từ", "meaning": "nghiên cứu", "note": "" },
+  { "han": "教書", "pinyin": "jiāoshū", "pos": "động từ", "meaning": "dạy học, giảng dạy", "note": "" },
+  { "han": "方法", "pinyin": "fāngfǎ", "pos": "danh từ", "meaning": "phương pháp, cách thức", "note": "" },
+  { "han": "目的", "pinyin": "mùdì", "pos": "danh từ", "meaning": "mục đích", "note": "" },
+  { "han": "國際", "pinyin": "guójì", "pos": "tính từ", "meaning": "quốc tế", "note": "" },
+  { "han": "翻譯", "pinyin": "fānyì", "pos": "danh từ", "meaning": "biên dịch, phiên dịch", "note": "" },
+  { "han": "外交", "pinyin": "wàijiāo", "pos": "danh từ", "meaning": "ngoại giao", "note": "" },
+  { "han": "人員", "pinyin": "rényuán", "pos": "danh từ", "meaning": "nhân viên, nhân sự", "note": "" },
+  { "han": "充實", "pinyin": "chōngshí", "pos": "động từ", "meaning": "làm phong phú, củng cố, trau dồi", "note": "" },
+  { "han": "專業", "pinyin": "zhuānyè", "pos": "danh từ", "meaning": "chuyên ngành, nghề nghiệp", "note": "" },
+  { "han": "能力", "pinyin": "nénglì", "pos": "danh từ", "meaning": "năng lực, khả năng", "note": "" },
+  { "han": "加拿大", "pinyin": "Jiānádà", "pos": "danh từ riêng", "meaning": "Canada", "note": "" },
+  { "han": "企業管理系", "pinyin": "qǐyè guǎnlǐ xì", "pos": "cụm danh từ", "meaning": "khoa quản trị kinh doanh", "note": "" },
+  { "han": "國際關係", "pinyin": "guójì guānxì", "pos": "cụm danh từ", "meaning": "quan hệ quốc tế", "note": "" }
+];
+
+let cards = [...originalCards];
+let index = 0;
+let flipped = false;
+
+function render(){
+  const c = cards[index];
+  document.getElementById('frontHan').textContent = c.han;
+  document.getElementById('backHan').textContent = c.han;
+  document.getElementById('pinyin').textContent = c.pinyin;
+  document.getElementById('pos').textContent = c.pos;
+  document.getElementById('meaning').innerHTML = c.meaning;
+  
+  const noteEl = document.getElementById('note');
+  if(c.note && c.note.trim() !== ""){
+    noteEl.innerHTML = c.note;
+    noteEl.style.display = "block";
+  } else {
+    noteEl.style.display = "none";
+  }
+
+  document.getElementById('progress').textContent = `Từ ${index+1} / ${cards.length}`;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function nextCard(){
+  index = (index + 1) % cards.length;
+  flipped = false; render();
+}
+
+function prevCard(){
+  index = (index - 1 + cards.length) % cards.length;
+  flipped = false; render();
+}
+
+function shuffleCards(){
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  index=0; flipped=false; render();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextCard();
+  else if(e.key==='ArrowLeft') prevCard();
+  else if(e.key===' ' || e.key==='Enter'){
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+render();
+</script>
+</body>
+</html>

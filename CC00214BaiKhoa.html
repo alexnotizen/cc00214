@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BÀI 14 - BÀI KHÓA</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,"Microsoft YaHei",sans-serif;
+  background:linear-gradient(135deg,#eef4ff,#f9fbff);
+  display:flex; justify-content:center; color:#202124;
+}
+.app{width:min(900px,96vw); padding:20px 0 30px}
+h1{text-align:center;margin:0 0 6px;font-size:32px}
+.subtitle{text-align:center;color:#666;margin-bottom:14px;font-size:18px}
+.progress{text-align:center;font-size:18px;color:#666;margin-bottom:12px}
+.card-wrap{perspective:1200px; cursor:pointer}
+.card{
+  width:100%; height:562.5px; position:relative; transform-style:preserve-3d;
+  transition:transform .55s ease;
+}
+.card.flipped{transform:rotateY(180deg)}
+.face{
+  position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; background:white; box-shadow:0 12px 35px rgba(30,60,100,.15);
+  display:flex; flex-direction:column; justify-content:space-between;
+  padding:32px 36px; border:1px solid #e6eaf0; overflow:hidden;
+}
+.back{transform:rotateY(180deg)}
+
+.card-content {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 8px;
+}
+
+.context-title {
+  font-weight: bold;
+  margin-bottom: 20px;
+  font-size: 22px;
+  color: #2c3e50;
+  line-height: 1.5;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 12px;
+}
+.dialogue-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dialogue-table td {
+  vertical-align: top;
+  padding: 10px 0;
+}
+.speaker-col {
+  width: 140px;
+  color: #000000;
+  font-weight: bold;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.speaker-col-front {
+  width: 140px;
+  color: #718096;
+  font-weight: bold;
+  font-size: 40.5px;
+  white-space: nowrap;
+}
+.speech-col {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 40.5px;
+  line-height: 1.5;
+}
+.speech-col-back {
+  color: #e53e3e;
+  font-weight: bold;
+  font-size: 27px;
+  line-height: 1.5;
+}
+.pinyin-block {
+  color: #718096;
+  font-weight: bold;
+  font-size: 22px;
+  margin-top: 4px;
+  margin-bottom: 4px;
+  display: block;
+}
+.meaning-text {
+  font-size: 21px;
+  color: #4b5563;
+  font-weight: normal;
+  margin-top: 4px;
+}
+
+.controls{display:flex;gap:16px;justify-content:center;margin-top:22px}
+button{
+  border:0;border-radius:14px;padding:16px 26px;font-size:20px;
+  cursor:pointer;background:#e9eef7;color:#233044;
+}
+button.primary{background:#2563eb;color:white}
+button:hover{filter:brightness(.97)}
+.extra{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.shuffle{background:#e9f8ef}
+
+@media(max-width:600px){
+ .app{padding-top:16px}.card{height:585px}
+ .face{padding:22px 20px}
+ .context-title{font-size:18px; margin-bottom:14px}
+ .speaker-col{width:100px; font-size:18px}
+ .speaker-col-front{width:100px; font-size:30px}
+ .speech-col{font-size:30px}
+ .speech-col-back{font-size:20px}
+ .pinyin-block{font-size:17px;}
+ .meaning-text{font-size:16px}
+ .controls button{padding:12px 16px; font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>🇨🇳 BÀI 14 - BÀI KHÓA</h1>
+
+  <div class="progress" id="progress"></div>
+
+  <div class="card-wrap" id="cardWrap" onclick="flipCard()">
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="card-content" id="frontContent"></div>
+      </div>
+      <div class="face back">
+        <div class="card-content" id="backContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="event.stopPropagation();prevCard()">← Trước</button>
+    <button class="primary" onclick="event.stopPropagation();flipCard()">Lật thẻ</button>
+    <button onclick="event.stopPropagation();nextCard()">Tiếp →</button>
+  </div>
+  <div class="extra">
+    <button class="shuffle" onclick="event.stopPropagation();shuffleCards()">🔀 Trộn thẻ</button>
+  </div>
+</div>
+
+<script>
+const originalCards = [
+  {
+    "frontContext": "BÀI KHÓA 1: Trò chuyện về công việc",
+    "frontLines": [
+      { "speaker": "美玲:", "speech": "如玉，好久不見，跟我們一起坐吧。" },
+      { "speaker": "如玉:", "speech": "好啊！妳們在聊什麼，聊得這麼高興？" },
+      { "speaker": "美玲:", "speech": "這個學期結束，我就要離開台灣了，正在跟愛麗說我將來的計畫。" },
+      { "speaker": "如玉:", "speech": "時間過得好快啊！妳已經來了快一年半了。" },
+      { "speaker": "美玲:", "speech": "對啊！在我回國以前，要開始找工作。" },
+      { "speaker": "愛麗:", "speech": "妳剛剛說到對一個工作有興趣，是什麼工作呢？" },
+      { "speaker": "美玲:", "speech": "我以前念的高中正在徵求一位教中文的教師，我想試試看。" },
+      { "speaker": "愛麗:", "speech": "妳的中文學得不錯，我認為妳回去教中文應該沒問題。" },
+      { "speaker": "美玲:", "speech": "真的嗎？我也希望這樣。" },
+      { "speaker": "愛麗:", "speech": "如玉，妳也快要離開了，有什麼打算呢？" },
+      { "speaker": "如玉:", "speech": "我得先回美國把大學念完，等我畢業了，再到香港或是上海找工作。" },
+      { "speaker": "愛麗:", "speech": "妳怎麼會想到上海找工作呢？" },
+      { "speaker": "如玉:", "speech": "我聽幾位朋友說，這幾年上海發展得很快，連外國人都很容易找到工作。如果能找到美國分公司的工作，應該不錯。" },
+      { "speaker": "美玲:", "speech": "這個想法不錯，不但可以繼續使用中文，而且可以了解那裡跟台灣有什麼不同。" },
+      { "speaker": "如玉:", "speech": "真希望我的計畫都能實現。" },
+      { "speaker": "愛麗:", "speech": "我才認識妳們幾個月，妳們就要回國了，真捨不得妳們。" },
+      { "speaker": "美玲:", "speech": "妳可以到法國來找我，我一定會好好招待妳。" },
+      { "speaker": "愛麗:", "speech": "太好了！有機會我一定去找妳。" },
+      { "speaker": "美玲:", "speech": "愛麗，妳還要在台灣住多久？" },
+      { "speaker": "愛麗:", "speech": "我覺得還得再學半年中文，然後在這裡念研究所。" },
+      { "speaker": "如玉:", "speech": "我們回國以前，大家再聚一聚吧！" },
+      { "speaker": "美玲:", "speech": "這個建議不錯，我們就這麼決定吧！" }
+    ],
+    "backLines": [
+      { "speaker": "美玲:", "speech": "如玉，好久不見，跟我們一起坐吧。", "pinyin": "Rúyù, hǎojiǔ bùjiàn, gēn wǒmen yīqǐ zuò ba.", "meaning": "Như Ngọc, lâu rồi không gặp, ngồi chung với chúng tôi đi." },
+      { "speaker": "如玉:", "speech": "好啊！妳們在聊什麼，聊得這麼高興？", "pinyin": "Hǎo a! Nǐmen zài liáo shénme, liáo de zhème gāoxìng?", "meaning": "Được thôi! Các cậu đang nói chuyện gì mà vui vẻ thế?" },
+      { "speaker": "美玲:", "speech": "這個學期結束，我就要離開台灣了，正在跟愛麗說我將來的計畫。", "pinyin": "Zhège xuéqī jiéshù, wǒ jiù yào líkāi Táiwān le, zhèngzài gēn Àilì shuō wǒ jiānglái de jìhuà.", "meaning": "Kết thúc học kỳ này, tớ sẽ rời Đài Loan, đang nói với Ái Lệ về kế hoạch tương lai của tớ." },
+      { "speaker": "如玉:", "speech": "時間過得好快啊！妳已經來了快一年半了。", "pinyin": "Shíjiān guò de hǎo kuài a! Nǐ yǐjīng lái le kuài yīniánbàn le.", "meaning": "Thời gian trôi qua nhanh thật! Cậu đã đến đây gần một năm rưỡi rồi." },
+      { "speaker": "美玲:", "speech": "對啊！在我回國以前，要開始找工作。", "pinyin": "Duì a! Zài wǒ huíguó yǐqián, yào kāishǐ zhǎo gōngzuò.", "meaning": "Đúng vậy! Trước khi về nước, tớ phải bắt đầu tìm việc làm." },
+      { "speaker": "愛麗:", "speech": "妳剛剛說到對一個工作有興趣，是什麼工作呢？", "pinyin": "Nǐ gānggāng shuōdào duì yī ge gōngzuò yǒu xìngqù, shì shénme gōngzuò ne?", "meaning": "Cậu vừa nói là có hứng thú với một công việc, là công việc gì thế?" },
+      { "speaker": "美玲:", "speech": "我以前念的高中正在徵求一位教中文的教師，我想試試看。", "pinyin": "Wǒ yǐqián niàn de gāozhōng zhèngzài zhēngqiú yī wèi jiāo zhōngwén de jiàoshī, wǒ xiǎng shìshi kàn.", "meaning": "Trường cấp ba tớ từng học đang tuyển một giáo viên dạy tiếng Trung, tớ muốn thử xem sao." },
+      { "speaker": "愛麗:", "speech": "妳的中文學得不錯，我認為妳回去教中文應該沒問題。", "pinyin": "Nǐ de zhōngwén xué de bùcuò, wǒ rènwéi nǐ huíqù jiāo zhōngwén yīnggāi méi wèntí.", "meaning": "Tiếng Trung của cậu học khá tốt, tớ nghĩ cậu về dạy tiếng Trung chắc không có vấn đề gì đâu." },
+      { "speaker": "美玲:", "speech": "真的嗎？我也希望這樣。", "pinyin": "Zhēn de ma? Wǒ yě xīwàng zhèyàng.", "meaning": "Thật sao? Tớ cũng hy vọng như vậy." },
+      { "speaker": "愛麗:", "speech": "如玉，妳也快要離開了，有什麼打算呢？", "pinyin": "Rúyù, nǐ yě kuàiyào líkāi le, yǒu shénme dǎsuàn ne?", "meaning": "Như Ngọc, cậu cũng sắp rời đi rồi, có dự định gì chưa?" },
+      { "speaker": "如玉:", "speech": "我得先回美國把大學念完，等我畢業了，再到香港或是上海找工作。", "pinyin": "Wǒ děi xiān huí Měiguó bǎ dàxué niàn wán, děng wǒ bìyè le, zài dào Xiānggǎng huòshì Shànghǎi zhǎo gōngzuò.", "meaning": "Tớ phải về Mỹ học xong đại học trước đã, đợi tốt nghiệp rồi, sẽ đến Hồng Kông hoặc Thượng Hải tìm việc." },
+      { "speaker": "愛麗:", "speech": "妳怎麼會想到上海找工作呢？", "pinyin": "Nǐ zěnme huì xiǎngdào Shànghǎi zhǎo gōngzuò ne?", "meaning": "Sao cậu lại nghĩ đến việc tìm việc ở Thượng Hải thế?" },
+      { "speaker": "如玉:", "speech": "我聽幾位朋友說，這幾年上海發展得很快，連外國人都很容易找到工作。如果能找到美國分公司的工作，應該不錯。", "pinyin": "Wǒ tīng jǐ wèi péngyǒu shuō, zhè jǐ nián Shànghǎi fāzhǎn de hěn kuài, lián wàiguórén dōu hěn róngyì zhǎodào gōngzuò. Rúguǒ néng zhǎodào Měiguó fēngōngsī de gōngzuò, yīnggāi bùcuò.", "meaning": "Tớ nghe vài người bạn nói, mấy năm nay Thượng Hải phát triển rất nhanh, ngay cả người nước ngoài cũng rất dễ tìm việc. Nếu tìm được việc ở chi nhánh công ty Mỹ thì chắc sẽ tốt." },
+      { "speaker": "美玲:", "speech": "這個想法不錯，不但可以繼續使用中文，而且可以了解那裡跟台灣有什麼不同。", "pinyin": "Zhège xiǎngfǎ bùcuò, bùdàn kěyǐ jìxù shǐyòng zhōngwén, érqiě kěyǐ liǎojiě nàlǐ gēn Táiwān yǒu shénme bùtóng.", "meaning": "Ý tưởng này không tệ, không những có thể tiếp tục sử dụng tiếng Trung, mà còn có thể hiểu được nơi đó có gì khác với Đài Loan." },
+      { "speaker": "如玉:", "speech": "真希望我的計畫都能實現。", "pinyin": "Zhēn xīwàng wǒ de jìhuà dōu néng shíxiàn.", "meaning": "Thật hy vọng kế hoạch của tớ đều có thể thực hiện được." },
+      { "speaker": "愛麗:", "speech": "我才認識妳們幾個月，妳們就要回國了，真捨不得妳們。", "pinyin": "Wǒ cái rènshi nǐmen jǐ ge yuè, nǐmen jiù yào huíguó le, zhēn shěbudé nǐmen.", "meaning": "Tớ mới quen các cậu vài tháng, các cậu đã sắp về nước rồi, thật không nỡ xa các cậu." },
+      { "speaker": "美玲:", "speech": "妳可以到法國來找我，我一定會好好招待妳。", "pinyin": "Nǐ kěyǐ dào Fǎguó lái zhǎo wǒ, wǒ yīdìng huì hǎohāo zhāodài nǐ.", "meaning": "Cậu có thể đến Pháp tìm tớ, tớ nhất định sẽ tiếp đãi cậu chu đáo." },
+      { "speaker": "愛麗:", "speech": "太好了！有機會我一定去找妳。", "pinyin": "Tài hǎo le! Yǒu jīhuì wǒ yīdìng qù zhǎo nǐ.", "meaning": "Tuyệt quá! Có cơ hội tớ nhất định sẽ đến tìm cậu." },
+      { "speaker": "美玲:", "speech": "愛麗，妳還要在台灣住多久？", "pinyin": "Àilì, nǐ hái yào zài Táiwān zhù duōjiǔ?", "meaning": "Ái Lệ, cậu còn định ở Đài Loan bao lâu?" },
+      { "speaker": "愛麗:", "speech": "我覺得還得再學半年中文，然後在這裡念研究所。", "pinyin": "Wǒ juéde hái děi zài xué bànnián zhōngwén, ránhòu zài zhèlǐ niàn yánjiūsuǒ.", "meaning": "Tớ nghĩ còn phải học thêm nửa năm tiếng Trung nữa, sau đó sẽ học cao học ở đây." },
+      { "speaker": "如玉:", "speech": "我們回國以前，大家再聚一聚吧！", "pinyin": "Wǒmen huíguó yǐqián, dàjiā zài jù yi jù ba!", "meaning": "Trước khi chúng ta về nước, mọi người hãy tụ tập một lần nữa nhé!" },
+      { "speaker": "美玲:", "speech": "這個建議不錯，我們就這麼決定吧！", "pinyin": "Zhège jiànyì bùcuò, wǒmen jiù zhème juédìng ba!", "meaning": "Đề nghị này hay đấy, chúng ta quyết định vậy nhé!" }
+    ]
+  },
+  {
+    "frontContext": "BÀI KHÓA 2: Tình hình học tập",
+    "frontLines": [
+      { "speaker": "旁白:", "speech": "白如玉從高中就開始學中文，當時她覺得中文的聲調和漢字都好難，練習了很久，發音才越來越準，字也寫得越來越好。" },
+      { "speaker": "旁白:", "speech": "上了大學以後，如玉念了企業管理系。" },
+      { "speaker": "旁白:", "speech": "她認為中國經濟發展得很快，懂中文對找工作會有幫助。" },
+      { "speaker": "旁白:", "speech": "她打算畢業以後找一個跟中文有關的工作，才不會把中文忘了。" },
+      { "speaker": "旁白:", "speech": "高美玲本來是學語言學的，她對語法特別有興趣，常研究中文跟法文不同的地方。" },
+      { "speaker": "旁白:", "speech": "美玲打算學好中文以後，回國教書，把自己學中文的方法和經驗教給學生，這樣學生應該能學得更順利。" },
+      { "speaker": "旁白:", "speech": "她在台灣也發現了很多有意思的文化，所以除了教語言，她也希望順便把台灣的文化介紹給學生。" },
+      { "speaker": "旁白:", "speech": "林愛麗是加拿大華僑，雖然在家跟父母說中文，可是不太會寫漢字。" },
+      { "speaker": "旁白:", "speech": "她到台灣來的目標就是把中文學好。" },
+      { "speaker": "旁白:", "speech": "林愛麗大學念的是國際關係，她還沒決定將來要當翻譯，還是外交人員。" },
+      { "speaker": "旁白:", "speech": "為了充實自己的專業能力，她決定留在台灣念研究所。" }
+    ],
+    "backLines": [
+      { "speaker": "旁白:", "speech": "白如玉從高中就開始學中文，當時她覺得中文的聲調和漢字都好難，練習了很久，發音才越來越準，字也寫得越來越好。", "pinyin": "Bái Rúyù cóng gāozhōng jiù kāishǐ xué zhōngwén, dāngshí tā juéde zhōngwén de shēngdiào hé hànzì dōu hǎo nán, liànxí le hěnjiǔ, fāyīn cái yuè lái yuè zhǔn, zì yě xiě de yuè lái yuè hǎo.", "meaning": "Bạch Như Ngọc bắt đầu học tiếng Trung từ khi còn học cấp ba, lúc đó cô ấy cảm thấy thanh điệu và chữ Hán của tiếng Trung đều rất khó, luyện tập rất lâu, phát âm mới ngày càng chuẩn, chữ cũng viết ngày càng đẹp." },
+      { "speaker": "旁白:", "speech": "上了大學以後，如玉念了企業管理系。", "pinyin": "Shàng le dàxué yǐhòu, Rúyù niàn le qǐyè guǎnlǐ xì.", "meaning": "Sau khi lên đại học, Như Ngọc học khoa Quản trị Kinh doanh." },
+      { "speaker": "旁白:", "speech": "她認為中國經濟發展得很快，懂中文對找工作會有幫助。", "pinyin": "Tā rènwéi Zhōngguó jīngjì fāzhǎn de hěn kuài, dǒng zhōngwén duì zhǎo gōngzuò huì yǒu bāngzhù.", "meaning": "Cô ấy cho rằng kinh tế Trung Quốc phát triển rất nhanh, hiểu tiếng Trung sẽ có ích cho việc tìm việc làm." },
+      { "speaker": "旁白:", "speech": "她打算畢業以後找一個跟中文有關的工作，才不會把中文忘了。", "pinyin": "Tā dǎsuàn bìyè yǐhòu zhǎo yī ge gēn zhōngwén yǒuguān de gōngzuò, cái bù huì bǎ zhōngwén wàng le.", "meaning": "Cô ấy dự định sau khi tốt nghiệp sẽ tìm một công việc liên quan đến tiếng Trung, để không bị quên tiếng Trung." },
+      { "speaker": "旁白:", "speech": "高美玲本來是學語言學的，她對語法特別有興趣，常研究中文跟法文不同的地方。", "pinyin": "Gāo Měilíng běnlái shì xué yǔyánxué de, tā duì yǔfǎ tèbié yǒu xìngqù, cháng yánjiū zhōngwén gēn fǎwén bùtóng de dìfāng.", "meaning": "Cao Mỹ Linh vốn học ngôn ngữ học, cô ấy đặc biệt hứng thú với ngữ pháp, thường nghiên cứu những điểm khác nhau giữa tiếng Trung và tiếng Pháp." },
+      { "speaker": "旁白:", "speech": "美玲打算學好中文以後，回國教書，把自己學中文的方法和經驗教給學生，這樣學生應該能學得更順利。", "pinyin": "Měilíng dǎsuàn xuéhǎo zhōngwén yǐhòu, huíguó jiāoshū, bǎ zìjǐ xué zhōngwén de fāngfǎ hé jīngyàn jiāo gěi xuéshēng, zhèyàng xuéshēng yīnggāi néng xué de gèng shùnlì.", "meaning": "Mỹ Linh dự định sau khi học tốt tiếng Trung, sẽ về nước dạy học, truyền đạt phương pháp và kinh nghiệm học tiếng Trung của mình cho học sinh, như vậy học sinh chắc sẽ học thuận lợi hơn." },
+      { "speaker": "旁白:", "speech": "她在台灣也發現了很多有意思的文化，所以除了教語言，她也希望順便把台灣的文化介紹給學生。", "pinyin": "Tā zài Táiwān yě fāxiàn le hěnduō yǒu yìsi de wénhuà, suǒyǐ chúle jiāo yǔyán, tā yě xīwàng shùnbiàn bǎ Táiwān de wénhuà jièshào gěi xuéshēng.", "meaning": "Cô ấy ở Đài Loan cũng phát hiện ra nhiều nét văn hóa thú vị, nên ngoài việc dạy ngôn ngữ, cô ấy cũng hy vọng nhân tiện giới thiệu văn hóa Đài Loan cho học sinh." },
+      { "speaker": "旁白:", "speech": "林愛麗是加拿大華僑，雖然在家跟父母說中文，可是不太會寫漢字。", "pinyin": "Lín Àilì shì Jiānádà huáqiáo, suīrán zài jiā gēn fùmǔ shuō zhōngwén, kěshì bùtài huì xiě hànzì.", "meaning": "Lâm Ái Lệ là Hoa kiều Canada, tuy ở nhà nói tiếng Trung với bố mẹ, nhưng không biết viết chữ Hán lắm." },
+      { "speaker": "旁白:", "speech": "她到台灣來的目標就是把中文學好。", "pinyin": "Tā dào Táiwān lái de mùbiāo jiùshì bǎ zhōngwén xuéhǎo.", "meaning": "Mục tiêu cô ấy đến Đài Loan là học tốt tiếng Trung." },
+      { "speaker": "旁白:", "speech": "林愛麗大學念的是國際關係，她還沒決定將來要當翻譯，還是外交人員。", "pinyin": "Lín Àilì dàxué niàn de shì guójì guānxì, tā hái méi juédìng jiānglái yào dāng fānyì, háishì wàijiāo rényuán.", "meaning": "Lâm Ái Lệ học đại học ngành Quan hệ Quốc tế, cô ấy vẫn chưa quyết định tương lai sẽ làm phiên dịch hay là nhân viên ngoại giao." },
+      { "speaker": "旁白:", "speech": "為了充實自己的專業能力，她決定留在台灣念研究所。", "pinyin": "Wèile chōngshí zìjǐ de zhuānyè nénglì, tā juédìng liú zài Táiwān niàn yánjiūsuǒ.", "meaning": "Để trau dồi năng lực chuyên môn của bản thân, cô ấy quyết định ở lại Đài Loan học cao học." }
+    ]
+  }
+];
+
+let cards = [...originalCards];
+let index = 0;
+let flipped = false;
+
+function render(){
+  const c = cards[index];
+  
+  let frontHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.frontLines.forEach(line => {
+    frontHtml += `
+      <tr>
+        <td class="speaker-col-front">${line.speaker}</td>
+        <td class="speech-col">${line.speech}</td>
+      </tr>`;
+  });
+  frontHtml += `</table>`;
+  document.getElementById('frontContent').innerHTML = frontHtml;
+
+  let backHtml = `<div class="context-title">${c.frontContext}</div><table class="dialogue-table">`;
+  c.backLines.forEach(line => {
+    backHtml += `
+      <tr>
+        <td class="speaker-col">${line.speaker}</td>
+        <td class="speech-col-back">
+          ${line.speech}
+          <div class="pinyin-block">${line.pinyin}</div>
+          <div class="meaning-text">${line.meaning}</div>
+        </td>
+      </tr>`;
+  });
+  backHtml += `</table>`;
+  document.getElementById('backContent').innerHTML = backHtml;
+
+  document.getElementById('progress').textContent = `Thẻ ${index+1} / ${cards.length}`;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function flipCard(){
+  flipped = !flipped;
+  document.getElementById('card').classList.toggle('flipped', flipped);
+}
+
+function nextCard(){
+  index = (index + 1) % cards.length;
+  flipped = false; render();
+}
+
+function prevCard(){
+  index = (index - 1 + cards.length) % cards.length;
+  flipped = false; render();
+}
+
+function shuffleCards(){
+  for(let i=cards.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [cards[i],cards[j]]=[cards[j],cards[i]];
+  }
+  index=0; flipped=false; render();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') nextCard();
+  else if(e.key==='ArrowLeft') prevCard();
+  else if(e.key===' ' || e.key==='Enter'){
+    e.preventDefault();
+    flipCard();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
